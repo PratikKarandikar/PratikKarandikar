@@ -1,6 +1,6 @@
 # Pratik Karandikar — DevSecOps & Cloud Infrastructure Portfolio
 
-[![Live Portfolio](https://img.shields.io/badge/Live_Portfolio-pratikkarandikar.github.io-2ea043?style=for-the-badge&logo=githubpages&logoColor=white)](https://pratikkarandikar.github.io) [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pratikkarandikar) [![Certifications](https://img.shields.io/badge/Credly-Verified_Badges-FF6B00?style=for-the-badge&logo=credly&logoColor=white)](https://www.credly.com/users/pratik-karandikar)
+[![Live Portfolio](https://img.shields.io/badge/Live_Portfolio-pratikkarandikar.github.io-2ea043?style=for-the-badge&logo=githubpages&logoColor=white)](https://pratikkarandikar.github.io) [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pratik-karandikar) [![Certifications](https://img.shields.io/badge/Credly-Verified_Badges-FF6B00?style=for-the-badge&logo=credly&logoColor=white)](https://www.credly.com/users/pratik-karandikar)
 
 > **NDA & Security Notice:** All architecture blueprints, CI/CD templates, and SRE postmortems in this repository are strictly sanitized. Employer infrastructure identifiers, IP addresses, credentials, and proprietary business logic have been stripped and replaced with generic, reusable patterns.
 
