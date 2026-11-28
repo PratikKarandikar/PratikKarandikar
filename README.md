@@ -25,28 +25,72 @@ Sole DevOps/DevSecOps owner transitioning multi-tenant SaaS infrastructure acros
 ## Hybrid AWS-to-On-Premises Telemetry Architecture
 
 ```mermaid
-flowchart LR
-    subgraph AWS["AWS Cloud (EKS Telemetry VPC)"]
-        EKS["EKS Producers / Consumers"]
-        VGW["Virtual Private Gateway\n(Static /32 Routes)"]
-        EKS --> VGW
+
+flowchart TB
+    %% 1. Shift-Left CI/CD & Schema-Drift Control Plane
+    subgraph CICD["1. Shift-Left DevSecOps & Schema-Drift Control Plane"]
+        direction LR
+        DEV["Developer Commit"] --> JEN["Jenkins / GitLab Gate<br/>(Jenkinsfile.devsecops-gate)"]
+        JEN --> SAST["SAST, Secret & Ephemeral<br/>PG17 Schema-Drift Gate"]
+        SAST --> BUILD["Multi-Stage Build<br/>(Dockerfile.multi-stage-python)"]
+        BUILD --> IMG["Trivy CVE, SHA Tag &<br/>Rootless Policy Check"]
+        IMG -->|Pass Gate| REG["Private Container Registry"]
+        IMG -.->|Fail Build| DEV
+        TF["Terraform & Ansible<br/>(IaC & OS Hardening)"]
     end
 
-    subgraph VPN["Redundant IPsec Connectivity (4 Tunnels)"]
-        T1["Tunnel 1 (Equal Metric)"]
-        T2["Tunnel 2 (Equal Metric)"]
+    %% 2. Hardened Cloud Runtime & SRE Guardrails (AWS EKS)
+    subgraph AWS["2. AWS Cloud (EKS Telemetry VPC & Self-Healing Ingress)"]
+        direction TB
+        subgraph K8S["Hardened Kubernetes Runtime"]
+            direction LR
+            ISTIO["Consolidated Shared Istio Gateway<br/>(Host-Scoped • HTTP/2 Coalescing Fix)"] --> POD["Isolated App Pods<br/>(Least-Privilege RBAC)"]
+            NP["Zero-Trust NetworkPolicy<br/>(network-policy-hardening.yaml)"] -.-> POD
+            SMOKE["75s Post-Deploy Smoke Test<br/>(Auto kubectl rollout undo)"] -.-> POD
+        end
+        VGW["Virtual Private Gateway<br/>(Static /32 Routes • HA)"]
+        CW["CloudWatch & Splunk<br/>(Per-Tunnel Metrics & Rationalized Alerts)"]
+        POD --> VGW
+        POD -.-> CW
     end
 
-    subgraph ONPREM["Colocation Private Cloud"]
-        FW["Next-Gen Firewall\n(Unified Zone • Symmetric Return)"]
-        KAFKA["Apache Kafka 4.x (KRaft)\nPrivate Listener • SASL/SCRAM-SHA-512"]
-        KUI["Kafka UI\n(Microsoft Entra ID OIDC SSO)"]
+    %% 3. FinOps Hybrid Connectivity
+    subgraph VPN["3. FinOps Hybrid Backbone (~90% Egress Savings • 4 IPsec Tunnels)"]
+        direction LR
+        T1["Tunnel 1 (AES-256 • Equal Metric)"]
+        T2["Tunnel 2 (AES-256 • Equal Metric)"]
+    end
+
+    %% 4. On-Premises / Private Cloud Data Plane
+    subgraph ONPREM["4. Colocation / Private Cloud Data Plane"]
+        direction LR
+        FW["Next-Gen Firewall<br/>(Unified Zone • Symmetric Return)"]
+        KAFKA["Apache Kafka 4.x (KRaft)<br/>TLS 1.3 + SASL/SCRAM-SHA-512"]
+        KUI["Kafka UI<br/>(Microsoft Entra ID OIDC SSO)"]
         FW --> KAFKA
         KUI --> KAFKA
     end
 
-    VGW --- T1 --- FW
-    VGW --- T2 --- FW
+    %% Cross-Plane Connections
+    REG ==> POD
+    TF -.->|Provision & Harden| AWS
+    TF -.->|Provision & Harden| ONPREM
+    VGW === T1 === FW
+    VGW === T2 === FW
+
+    %% GitHub Dark/Light Theme Friendly Styling
+    classDef plane fill:#0d1117,stroke:#30363d,stroke-width:1.5px,color:#e6edf3
+    classDef security fill:#161b22,stroke:#2ea043,stroke-width:1.5px,color:#e6edf3
+    classDef network fill:#161b22,stroke:#58a6ff,stroke-width:1.5px,color:#e6edf3
+    classDef sre fill:#161b22,stroke:#d29922,stroke-width:1.5px,color:#e6edf3
+
+    class CICD,AWS,VPN,ONPREM,K8S plane
+    class JEN,SAST,BUILD,IMG,NP,FW,KAFKA security
+    class VGW,T1,T2,ISTIO network
+
+    class SMOKE,
+    CW sre
+
 ```
 
 ---
