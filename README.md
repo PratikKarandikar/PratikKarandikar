@@ -88,8 +88,7 @@ flowchart TB
     class JEN,SAST,BUILD,IMG,NP,FW,KAFKA security
     class VGW,T1,T2,ISTIO network
 
-    class SMOKE,
-    CW sre
+    class SMOKE,CW sre
 
 ```
 
