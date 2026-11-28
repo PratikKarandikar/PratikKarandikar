@@ -63,3 +63,34 @@ flowchart LR
     class GATE,IMG,POD,FW,KAFKA sec
     class ISTIO,VGW,T1 net
     class SMOKE,CW sre
+```
+
+> **Architecture-to-Code Map:** **Stage 1 (`DevSecOps Gate`)** is enforced by [`Jenkinsfile.devsecops-gate`](./Jenkinsfile.devsecops-gate) and [`Dockerfile.multi-stage-python`](./Dockerfile.multi-stage-python); **Stage 2 (`Hardened Pods`)** is governed by [`network-policy-hardening.yaml`](./network-policy-hardening.yaml).
+
+---
+
+## Repository Structure
+
+```text
+├── README.md                            # End-to-end architecture, FinOps metrics & SRE RCA index
+├── index.html                           # Interactive Agentic Build Desk portfolio (GitHub Pages)
+├── Jenkinsfile.devsecops-gate           # Sanitized zero-exception CI/CD pipeline with PG17 drift gate & 75s auto-rollback
+├── Dockerfile.multi-stage-python        # Lockfile-pinned, non-root Python ASGI container template
+└── network-policy-hardening.yaml        # Default-deny + namespace/pod-scoped Kubernetes NetworkPolicies
+```
+
+---
+
+## Featured SRE Incident Postmortems (RCAs)
+
+1. **Asymmetric IPsec VPN Return-Path Drop (`Stage 3 → 4`):** Diagnosed intermittent 10-minute packet timeouts across 4 active VPN tunnels using per-tunnel CloudWatch metrics (`TunnelDataOut` vs. `TunnelDataIn`) and `tcpdump`. Resolved unequal firewall static route administrative distances (`10` vs. `15`) and standardized symmetric return routing inside a unified NGFW zone.
+2. **Chrome-Only HTTP 404s Behind Istio (`Stage 2 — Shared Istio GW`):** Traced browser-specific `404`s (HTTP/2 connection coalescing) to multiple per-app Istio Gateways sharing one IP and wildcard TLS certificate. Consolidated 15 non-prod hosts onto a single shared Gateway and enforced a `kube-linter` policy prohibiting app-level Gateway manifests.
+3. **Schema-Drift 422 Outage & SHA-Mismatch Rollback Trap (`Stage 1 & 2 — PG17 Drift & 75s Smoke Test`):** Restored production availability via `kubectl rollout undo --to-revision=N` after a migration mismatch, then built an ephemeral PostgreSQL 17 schema-drift CI gate, registry SHA tag validation, and a 75-second post-deploy smoke test with automatic revision rollback.
+
+---
+
+## Certifications & Lab Roadmap
+
+- **Cisco Certified Network Associate (CCNA):** Active — Enterprise Routing, Switching, IPsec VPNs & Perimeter Firewalls
+- **AWS Certified Solutions Architect – Associate (SAA-C03):** Scheduled Dec 2026 — Multi-VPC, IAM, HA & FinOps Architecture
+- **Certified Kubernetes Administrator (CKA):** Active 12-Drill Lab Track — `etcd` snapshot/restore, `kubeadm` cluster upgrades, TLS certificate rotation & NetworkPolicy enforcement
